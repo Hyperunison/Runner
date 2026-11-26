@@ -7,7 +7,6 @@ from src.Api import Api
 from src.Message.partial.CohortDefinition import CohortDefinition
 from src.Service.Workflows import PipelineExecutor
 from src.Service.Csv.CsvToMappingTransformer import CsvToMappingTransformer
-from src.Service.Workflows.StrToIntGenerator import StrToIntGenerator
 from src.UCDM.DataSchema import DataSchema, VariableMapper
 from src.Service.UCDMConvertedField import UCDMConvertedField
 
@@ -87,6 +86,6 @@ class WorkflowBase:
         ucdm_mapping_resolver = UCDMMappingResolver(csv_mapping)
         resolver = UCDMResolver(self.schema, ucdm_mapping_resolver)
         self.api.add_log_chunk(message.run_id, "Executing SQL query and harmonization result\n{}\n".format(sql_final))
-        ucdm = resolver.get_ucdm_result(sql_final, StrToIntGenerator(), {}, message.automation_strategies_map).lines
+        ucdm = resolver.get_ucdm_result(sql_final, {}, message.automation_strategies_map).lines
 
         return ucdm

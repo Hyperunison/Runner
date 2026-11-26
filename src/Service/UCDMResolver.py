@@ -1,13 +1,14 @@
 from typing import List, Dict, Tuple
+import hashlib
+import json
 import logging
 from sqlalchemy.exc import ProgrammingError
 
 from src.Service.DTO.UCDMResult import UCDMResult
 from src.UCDM.DataSchema import DataSchema
-from src.Service.Workflows.SerialGenerator import SerialGenerator
-from src.Service.Workflows.StrToIntGenerator import StrToIntGenerator
 from src.Service.UCDMMappingResolver import UCDMMappingResolver
 from src.Service.UCDMConvertedField import UCDMConvertedField
+from src.Service.HashId import hash_id
 
 
 def log_error(name_origin, field, value):
@@ -25,7 +26,6 @@ class UCDMResolver:
     def get_ucdm_result(
             self,
             sql_final: str,
-            str_to_int: StrToIntGenerator,
             fields_map: Dict[str, Dict[str, str]],
             automation_strategies_map: Dict[str, Dict[str, str]],
     ) -> UCDMResult:
@@ -33,7 +33,7 @@ class UCDMResolver:
             mapping_index = self.build_mapping_index()
             result = self.schema.fetch_all(sql_final)
             result = self.normalize(result)
-            ucdm_result_lines = self.convert_to_ucdm(result, mapping_index, str_to_int, fields_map, automation_strategies_map)
+            ucdm_result_lines = self.convert_to_ucdm(result, mapping_index, fields_map, automation_strategies_map)
 
             result = UCDMResult()
             result.lines = self.remove_traceability_fields(ucdm_result_lines)
@@ -46,17 +46,15 @@ class UCDMResolver:
     def iter_ucdm_result(
             self,
             sql_final: str,
-            str_to_int: StrToIntGenerator,
             fields_map: Dict[str, Dict[str, str]],
             automation_strategies_map: Dict[str, Dict[str, str]],
             chunk_size: int = 1000,
     ):
         mapping_index = self.build_mapping_index()
-        serials: Dict[str, SerialGenerator] = {}
         for raw_chunk in self.schema.fetch_chunks(sql_final, chunk_size):
             normalized = self.normalize(raw_chunk)
             ucdm_lines = self.convert_to_ucdm(
-                normalized, mapping_index, str_to_int, fields_map, automation_strategies_map, serials=serials
+                normalized, mapping_index, fields_map, automation_strategies_map
             )
             chunk_result = UCDMResult()
             chunk_result.lines = self.remove_traceability_fields(ucdm_lines)
@@ -137,19 +135,15 @@ class UCDMResolver:
             self,
             result: List[Dict[str, str]],
             mapping_index: Dict[str, Dict[str, List[Tuple[str, str, str]]]],
-            str_to_int: StrToIntGenerator,
             fields_map: Dict[str, Dict[str, str]],
             automation_strategies_map: Dict[str, Dict[str, str]],
-            serials: Dict[str, SerialGenerator] = None,
     ) -> List[Dict[str, UCDMConvertedField]]:
         if len(result) == 0:
             return []
-        if serials is None:
-            serials = {}
         output: List[Dict[str, UCDMConvertedField]] = []
 
         for row in result:
-            converted = self.convert_row(mapping_index, row, serials, str_to_int, fields_map, automation_strategies_map)
+            converted = self.convert_row(mapping_index, row, fields_map, automation_strategies_map)
             for converted_row in converted:
                 output.append(converted_row)
 
@@ -203,12 +197,11 @@ class UCDMResolver:
             self,
             mapping_index: Dict[str, Dict[str, Dict[str, List[Tuple[str, str, str]]]]],
             row: Dict[str, str],
-            serials: Dict[str, SerialGenerator],
-            str_to_int: StrToIntGenerator,
             fields_map: Dict[str, Dict[str, str]],
             automation_strategies_map: Dict[str, Dict[str, str]]
     ) -> List[Dict[str, UCDMConvertedField]]:
         input_matrix: Dict[str, List[any]] = {}
+        bridges: Dict[str, any] = {}
         for field, value in row.items():
             field_alias = self.get_field_alias(field)
             table_alias = self.get_field_table_alias(field)
@@ -217,6 +210,7 @@ class UCDMResolver:
                 bridge_id = row[table_alias + '.__bridge_id']
             else:
                 bridge_id = None
+            bridges[field] = bridge_id
             automation_strategy = self.get_automation_strategy(automation_strategies_map, bridge_id, field_alias)
             is_concept = self.get_is_concept(
                 automation_strategies_map,
@@ -255,6 +249,7 @@ class UCDMResolver:
         multiplied = decartes_multiply_array(input_matrix)
 
         result: List[Dict[str, UCDMConvertedField]] = []
+        source_row_key = hashlib.md5(json.dumps(row, sort_keys=True, default=str).encode()).hexdigest()
         for row_converted in multiplied:
             result_row: Dict[str, UCDMConvertedField] = {}
             serial_fields: set = set()
@@ -265,13 +260,22 @@ class UCDMResolver:
                 export_value: str = val[0] if val[0] is not None else ''
                 mapping_strategy = val[1]
 
+                # same ids as the SQL views (CreateSQLViews.build_view_sql): hash of the value, serial: of bridge-value
+                # cut-corner: values arrive normalized (bool -> '1', float -> Python str), so bool and float id columns
+                # get other ids than in the views — upgrade: hash the raw value (HashId.pg_text) before normalize()
                 if mapping_strategy == 'convertStringToInt':
-                    export_value = str(str_to_int.get_int(export_value))
+                    export_value = str(hash_id(export_value)) if export_value != "" else ""
 
                 if mapping_strategy == 'serial':
-                    if not field in serials:
-                        serials[field] = SerialGenerator()
-                    export_value = str(serials[field].get_next_value())
+                    # a new id per output row, like the views: bridge, whole source row, and every converted value,
+                    # since any mapped field can turn one source row into several
+                    # cut-corner: not the same ids as the views (they hash PostgreSQL's row text) — upgrade: a __row_id
+                    # assigned at load, hashed the same way on both sides
+                    bridge_id = bridges.get(field)
+                    values = json.dumps([(f, v[0]) for f, v in sorted(row_converted.items())
+                                         if v[1] != 'serial' and not self.is_traceability_field(f)], default=str)
+                    export_value = str(hash_id('{}-{}-{}'.format(bridge_id, source_row_key, values))) \
+                        if bridge_id not in (None, "") else ""
                     serial_fields.add(field)
                 result_row[field] = UCDMConvertedField(export_value)
 

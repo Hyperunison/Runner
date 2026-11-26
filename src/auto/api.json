@@ -954,7 +954,7 @@
                 "tags": [
                     "Agent"
                 ],
-                "operationId": "get_app_agent_updateprocessitem",
+                "operationId": "get_app_runneragent_updateprocessitem",
                 "parameters": [
                     {
                         "name": "version",
@@ -1598,7 +1598,7 @@
                 "tags": [
                     "Agent"
                 ],
-                "operationId": "post_app_agent_addjoblogs",
+                "operationId": "post_app_runneragent_addjoblogs",
                 "parameters": [
                     {
                         "name": "version",
@@ -2098,6 +2098,406 @@
                     }
                 }
             }
+        },
+        "/api/agent/v{version}/{token}/cdm-materialization/builds": {
+            "get": {
+                "tags": [
+                    "Agent"
+                ],
+                "operationId": "getAgentMaterializationBuilds",
+                "parameters": [
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[\\d.]+"
+                        }
+                    },
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[\\w-]+"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Builds of this agent that need work, with tasks, id overrides, spec and CDM columns",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AgentBuildResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/agent/v{version}/{token}/cdm-materialization/builds/{id}": {
+            "post": {
+                "tags": [
+                    "Agent"
+                ],
+                "operationId": "reportAgentMaterializationBuild",
+                "parameters": [
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[\\d.]+"
+                        }
+                    },
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[\\w-]+"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportBuildRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Build state saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/agent/v{version}/{token}/cdm-materialization/tasks/{id}": {
+            "post": {
+                "tags": [
+                    "Agent"
+                ],
+                "operationId": "reportAgentMaterializationTask",
+                "parameters": [
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[\\d.]+"
+                        }
+                    },
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[\\w-]+"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportTaskRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Task state saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/agent/v{version}/{token}/cdm-materialization/tasks/{id}/steps": {
+            "post": {
+                "tags": [
+                    "Agent"
+                ],
+                "operationId": "reportAgentMaterializationStep",
+                "parameters": [
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[\\d.]+"
+                        }
+                    },
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[\\w-]+"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportStepRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Step run saved (upsert by step and attempt)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/agent/v{version}/{token}/cdm-materialization/builds/{id}/checks": {
+            "post": {
+                "tags": [
+                    "Agent"
+                ],
+                "operationId": "reportAgentMaterializationCheck",
+                "parameters": [
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[\\d.]+"
+                        }
+                    },
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[\\w-]+"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportCheckRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Check result saved (upsert by task and code)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/agent/v{version}/{token}/cdm-materialization/builds/{id}/events": {
+            "post": {
+                "tags": [
+                    "Agent"
+                ],
+                "operationId": "reportAgentMaterializationEvent",
+                "parameters": [
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[\\d.]+"
+                        }
+                    },
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[\\w-]+"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportEventRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Event saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/agent/v{version}/{token}/cdm-materialization/builds/{id}/overrides": {
+            "post": {
+                "tags": [
+                    "Agent"
+                ],
+                "operationId": "assignAgentMaterializationOverrides",
+                "parameters": [
+                    {
+                        "name": "version",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[\\d.]+"
+                        }
+                    },
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "[\\w-]+"
+                        }
+                    },
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "\\d+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AssignOverridesRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Reserved ids of the colliding natural keys but the smallest: {naturalKey: id}",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "integer"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -2200,6 +2600,248 @@
                     },
                     "materializationJobId": {
                         "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "AgentBuildResponse": {
+                "properties": {
+                    "build": {
+                        "$ref": "#/components/schemas/CdmMaterializationBuild"
+                    },
+                    "tasks": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CdmMaterializationTask"
+                        }
+                    },
+                    "overrides": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CdmIdOverride"
+                        }
+                    },
+                    "spec": {
+                        "title": "per OMOP table the source query, fields and bridges, plus automation strategies (CreateSQLViews message shape)",
+                        "type": "object",
+                        "nullable": true,
+                        "additionalProperties": true
+                    },
+                    "columns": {
+                        "title": "table name => columns (for tables built empty), primary key, foreign keys",
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/components/schemas/CdmColumn"
+                            }
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ReportBuildRequest": {
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "queued",
+                            "running",
+                            "pausing",
+                            "paused",
+                            "stopping",
+                            "stopped",
+                            "success",
+                            "error",
+                            "promoting",
+                            "promoted",
+                            "superseded",
+                            "deleting",
+                            "deleted"
+                        ],
+                        "nullable": true
+                    },
+                    "error": {
+                        "type": "string"
+                    },
+                    "manifest": {
+                        "type": "object",
+                        "nullable": true,
+                        "additionalProperties": true
+                    },
+                    "sizeBytes": {
+                        "type": "integer"
+                    },
+                    "diskFreeBytes": {
+                        "type": "integer"
+                    },
+                    "diskTotalBytes": {
+                        "type": "integer"
+                    },
+                    "serverSettings": {
+                        "type": "object",
+                        "nullable": true,
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ReportTaskRequest": {
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "queued",
+                            "running",
+                            "stopped",
+                            "success",
+                            "error",
+                            "skipped"
+                        ],
+                        "nullable": true
+                    },
+                    "currentStep": {
+                        "type": "string",
+                        "enum": [
+                            "build",
+                            "key",
+                            "indexes",
+                            "checks"
+                        ],
+                        "nullable": true
+                    },
+                    "attempt": {
+                        "type": "integer"
+                    },
+                    "rowsCount": {
+                        "type": "integer"
+                    },
+                    "sizeBytes": {
+                        "type": "integer"
+                    },
+                    "backendAppName": {
+                        "type": "string"
+                    },
+                    "note": {
+                        "type": "string"
+                    },
+                    "error": {
+                        "type": "string"
+                    },
+                    "consumeDesired": {
+                        "title": "the runner acted on desiredState: clear it",
+                        "type": "boolean"
+                    }
+                },
+                "type": "object"
+            },
+            "ReportStepRequest": {
+                "properties": {
+                    "step": {
+                        "type": "string",
+                        "enum": [
+                            "build",
+                            "key",
+                            "indexes",
+                            "checks"
+                        ]
+                    },
+                    "attempt": {
+                        "title": "default: the task's current attempt",
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "running",
+                            "success",
+                            "error",
+                            "stopped",
+                            "restart"
+                        ]
+                    },
+                    "rowsCount": {
+                        "type": "integer"
+                    },
+                    "details": {
+                        "type": "object",
+                        "nullable": true,
+                        "additionalProperties": true
+                    },
+                    "error": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "ReportCheckRequest": {
+                "properties": {
+                    "taskId": {
+                        "title": "null = a check of the whole build",
+                        "type": "integer"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "severity": {
+                        "type": "string",
+                        "enum": [
+                            "blocking",
+                            "warning"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pass",
+                            "warn",
+                            "fail",
+                            "skipped"
+                        ]
+                    },
+                    "value": {
+                        "type": "number",
+                        "format": "float"
+                    },
+                    "details": {
+                        "type": "object",
+                        "nullable": true,
+                        "additionalProperties": true
+                    }
+                },
+                "type": "object"
+            },
+            "ReportEventRequest": {
+                "properties": {
+                    "action": {
+                        "type": "string"
+                    },
+                    "payload": {
+                        "type": "object",
+                        "nullable": true,
+                        "additionalProperties": true
+                    },
+                    "taskId": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "AssignOverridesRequest": {
+                "properties": {
+                    "fieldName": {
+                        "type": "string"
+                    },
+                    "naturalKeys": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "reason": {
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -2371,6 +3013,225 @@
                     "added": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "biobankId": {
+                        "type": "integer"
+                    },
+                    "cdmId": {
+                        "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "CdmMaterializationBuild": {
+                "properties": {
+                    "hasStructureYaml": {
+                        "type": "boolean"
+                    },
+                    "id": {
+                        "type": "integer"
+                    },
+                    "biobankCdmId": {
+                        "type": "integer"
+                    },
+                    "runnerAgentId": {
+                        "type": "integer"
+                    },
+                    "number": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "desiredState": {
+                        "type": "string"
+                    },
+                    "promoteRequested": {
+                        "type": "boolean"
+                    },
+                    "targetSchema": {
+                        "type": "string"
+                    },
+                    "facadeSchema": {
+                        "type": "string"
+                    },
+                    "settings": {
+                        "type": "object",
+                        "additionalProperties": true
+                    },
+                    "manifest": {
+                        "type": "object",
+                        "nullable": true,
+                        "additionalProperties": true
+                    },
+                    "sizeBytes": {
+                        "type": "integer"
+                    },
+                    "diskFreeBytes": {
+                        "type": "integer"
+                    },
+                    "diskTotalBytes": {
+                        "type": "integer"
+                    },
+                    "serverSettings": {
+                        "title": "limits of the database server, reported by the runner: max_parallel_workers, max_worker_processes, ...",
+                        "type": "object",
+                        "nullable": true,
+                        "additionalProperties": {
+                            "type": "string"
+                        }
+                    },
+                    "error": {
+                        "type": "string"
+                    },
+                    "userId": {
+                        "type": "integer"
+                    },
+                    "added": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "finishedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "promotedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "heartbeatAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "CdmMaterializationTask": {
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "buildId": {
+                        "type": "integer"
+                    },
+                    "tableName": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "queuePosition": {
+                        "type": "integer"
+                    },
+                    "dependsOn": {
+                        "title": "table names that must be success before this one starts",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "desiredState": {
+                        "title": "DesiredState restart | stop | skip, null = nothing pending; consumed (set back to null) by the runner",
+                        "type": "string"
+                    },
+                    "currentStep": {
+                        "type": "string"
+                    },
+                    "restartFromStep": {
+                        "type": "string"
+                    },
+                    "attempt": {
+                        "type": "integer"
+                    },
+                    "duplicatePolicy": {
+                        "type": "string"
+                    },
+                    "rowsCount": {
+                        "type": "integer"
+                    },
+                    "sizeBytes": {
+                        "type": "integer"
+                    },
+                    "backendAppName": {
+                        "type": "string"
+                    },
+                    "note": {
+                        "title": "free-form live detail: wait event, \"detached: waiting for orphan backend\", retry in N s",
+                        "type": "string"
+                    },
+                    "heartbeatAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "finishedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "error": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "CdmIdOverride": {
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "biobankCdmId": {
+                        "type": "integer"
+                    },
+                    "fieldName": {
+                        "title": "id column, e.g. person_id: one id space for that column in every table",
+                        "type": "string"
+                    },
+                    "naturalKey": {
+                        "type": "string"
+                    },
+                    "assignedId": {
+                        "type": "integer"
+                    },
+                    "foundInBuildId": {
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "userId": {
+                        "type": "integer"
+                    },
+                    "added": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "CdmColumn": {
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "pk": {
+                        "type": "boolean"
+                    },
+                    "fk": {
+                        "title": "referenced table; its column is that table's primary key",
+                        "type": "string"
                     }
                 },
                 "type": "object"

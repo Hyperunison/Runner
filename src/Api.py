@@ -33,6 +33,21 @@ from auto_api_client.model.set_sql_query_for_cohort_api_request_request import \
 from auto_api_client.model.set_run_dir_request import SetRunDirRequest
 
 from auto_api_client.model.set_installed_pipelines_request import SetInstalledPipelinesRequest
+from auto_api_client.model.assign_overrides_request import AssignOverridesRequest
+from auto_api_client.model.report_build_request import ReportBuildRequest
+from auto_api_client.model.report_check_request import ReportCheckRequest
+from auto_api_client.model.report_event_request import ReportEventRequest
+from auto_api_client.model.report_step_request import ReportStepRequest
+from auto_api_client.model.report_task_request import ReportTaskRequest
+
+MATERIALIZATION_TIMEOUT = 30   # seconds per call: a hung platform must not stall the supervisor
+
+
+def materialization_request(model, fields: Dict):
+    """Typed body from the camelCase fields the supervisor reports. No type check: None clears a field,
+    and the schema marks no field nullable."""
+    names = {json_name: name for name, json_name in model.attribute_map.items()}
+    return model(_check_type=False, **{names[k]: v for k, v in fields.items()})
 
 
 class Api:
@@ -311,3 +326,44 @@ class Api:
             headers={'Cookie': cookie} if cookie else {},
         )
         logging.info("CTE materialization status response: {}".format(resp.status_code))
+
+    def get_materialization_builds(self) -> List[Dict]:
+        """CDM materialization builds of this agent as plain dicts with the API's (camelCase) keys."""
+        builds = self.api_instance.get_agent_materialization_builds(
+            self.version, self.token, _check_return_type=False, _request_timeout=MATERIALIZATION_TIMEOUT)
+        return self.api_instance.api_client.sanitize_for_serialization(builds)
+
+    def report_materialization_build(self, build_id: int, **fields):
+        logging.debug("materialization: build {} <- {}".format(build_id, fields))
+        self.api_instance.report_agent_materialization_build(
+            self.version, self.token, str(build_id), materialization_request(ReportBuildRequest, fields),
+            _request_timeout=MATERIALIZATION_TIMEOUT)
+
+    def report_materialization_task(self, task_id: int, **fields):
+        logging.debug("materialization: task {} <- {}".format(task_id, fields))
+        self.api_instance.report_agent_materialization_task(
+            self.version, self.token, str(task_id), materialization_request(ReportTaskRequest, fields),
+            _request_timeout=MATERIALIZATION_TIMEOUT)
+
+    def report_materialization_step(self, task_id: int, **fields):
+        self.api_instance.report_agent_materialization_step(
+            self.version, self.token, str(task_id), materialization_request(ReportStepRequest, fields),
+            _request_timeout=MATERIALIZATION_TIMEOUT)
+
+    def report_materialization_check(self, build_id: int, **fields):
+        self.api_instance.report_agent_materialization_check(
+            self.version, self.token, str(build_id), materialization_request(ReportCheckRequest, fields),
+            _request_timeout=MATERIALIZATION_TIMEOUT)
+
+    def add_materialization_event(self, build_id: int, action: str, payload: Optional[Dict] = None, task_id: Optional[int] = None):
+        self.api_instance.report_agent_materialization_event(
+            self.version, self.token, str(build_id),
+            materialization_request(ReportEventRequest, {'action': action, 'payload': payload, 'taskId': task_id}),
+            _request_timeout=MATERIALIZATION_TIMEOUT)
+
+    def assign_materialization_overrides(self, build_id: int, field_name: str, natural_keys: List[str], reason: str) -> Dict[str, int]:
+        """Reserved ids for natural keys whose hashes collided: {natural key: id}."""
+        return dict(self.api_instance.assign_agent_materialization_overrides(
+            self.version, self.token, str(build_id),
+            materialization_request(AssignOverridesRequest, {'fieldName': field_name, 'naturalKeys': natural_keys, 'reason': reason}),
+            _check_return_type=False, _request_timeout=MATERIALIZATION_TIMEOUT) or {})

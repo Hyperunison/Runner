@@ -22,10 +22,17 @@ from auto_api_client.model_utils import (  # noqa: F401
     validate_and_convert_types
 )
 from auto_api_client.model.add_run_log_chunk_request import AddRunLogChunkRequest
+from auto_api_client.model.agent_build_response import AgentBuildResponse
+from auto_api_client.model.assign_overrides_request import AssignOverridesRequest
 from auto_api_client.model.biobank_data_table import BiobankDataTable
 from auto_api_client.model.get_mappings_request import GetMappingsRequest
 from auto_api_client.model.mapping_resolve_response import MappingResolveResponse
 from auto_api_client.model.post_app_agent_addjoblogs_request import PostAppAgentAddjoblogsRequest
+from auto_api_client.model.report_build_request import ReportBuildRequest
+from auto_api_client.model.report_check_request import ReportCheckRequest
+from auto_api_client.model.report_event_request import ReportEventRequest
+from auto_api_client.model.report_step_request import ReportStepRequest
+from auto_api_client.model.report_task_request import ReportTaskRequest
 from auto_api_client.model.runner_message import RunnerMessage
 from auto_api_client.model.set_cohort_definition_aggregation_request import SetCohortDefinitionAggregationRequest
 from auto_api_client.model.set_cte_materialization_status_request import SetCteMaterializationStatusRequest
@@ -196,6 +203,95 @@ class AgentApi(object):
                     'version': 'path',
                     'token': 'path',
                     'add_run_log_chunk_request': 'body',
+                },
+                'collection_format_map': {
+                }
+            },
+            headers_map={
+                'accept': [
+                    'application/json'
+                ],
+                'content_type': [
+                    'application/json'
+                ]
+            },
+            api_client=api_client
+        )
+        self.assign_agent_materialization_overrides_endpoint = _Endpoint(
+            settings={
+                'response_type': ({str: (int,)},),
+                'auth': [],
+                'endpoint_path': '/api/agent/v{version}/{token}/cdm-materialization/builds/{id}/overrides',
+                'operation_id': 'assign_agent_materialization_overrides',
+                'http_method': 'POST',
+                'servers': None,
+            },
+            params_map={
+                'all': [
+                    'version',
+                    'token',
+                    'id',
+                    'assign_overrides_request',
+                ],
+                'required': [
+                    'version',
+                    'token',
+                    'id',
+                    'assign_overrides_request',
+                ],
+                'nullable': [
+                ],
+                'enum': [
+                ],
+                'validation': [
+                    'version',
+                    'token',
+                    'id',
+                ]
+            },
+            root_map={
+                'validations': {
+                    ('version',): {
+
+                        'regex': {
+                            'pattern': r'[\d.]+',  # noqa: E501
+                        },
+                    },
+                    ('token',): {
+
+                        'regex': {
+                            'pattern': r'[\w-]+',  # noqa: E501
+                        },
+                    },
+                    ('id',): {
+
+                        'regex': {
+                            'pattern': r'\d+',  # noqa: E501
+                        },
+                    },
+                },
+                'allowed_values': {
+                },
+                'openapi_types': {
+                    'version':
+                        (str,),
+                    'token':
+                        (str,),
+                    'id':
+                        (str,),
+                    'assign_overrides_request':
+                        (AssignOverridesRequest,),
+                },
+                'attribute_map': {
+                    'version': 'version',
+                    'token': 'token',
+                    'id': 'id',
+                },
+                'location_map': {
+                    'version': 'path',
+                    'token': 'path',
+                    'id': 'path',
+                    'assign_overrides_request': 'body',
                 },
                 'collection_format_map': {
                 }
@@ -873,6 +969,75 @@ class AgentApi(object):
             },
             api_client=api_client
         )
+        self.get_agent_materialization_builds_endpoint = _Endpoint(
+            settings={
+                'response_type': ([AgentBuildResponse],),
+                'auth': [],
+                'endpoint_path': '/api/agent/v{version}/{token}/cdm-materialization/builds',
+                'operation_id': 'get_agent_materialization_builds',
+                'http_method': 'GET',
+                'servers': None,
+            },
+            params_map={
+                'all': [
+                    'version',
+                    'token',
+                ],
+                'required': [
+                    'version',
+                    'token',
+                ],
+                'nullable': [
+                ],
+                'enum': [
+                ],
+                'validation': [
+                    'version',
+                    'token',
+                ]
+            },
+            root_map={
+                'validations': {
+                    ('version',): {
+
+                        'regex': {
+                            'pattern': r'[\d.]+',  # noqa: E501
+                        },
+                    },
+                    ('token',): {
+
+                        'regex': {
+                            'pattern': r'[\w-]+',  # noqa: E501
+                        },
+                    },
+                },
+                'allowed_values': {
+                },
+                'openapi_types': {
+                    'version':
+                        (str,),
+                    'token':
+                        (str,),
+                },
+                'attribute_map': {
+                    'version': 'version',
+                    'token': 'token',
+                },
+                'location_map': {
+                    'version': 'path',
+                    'token': 'path',
+                },
+                'collection_format_map': {
+                }
+            },
+            headers_map={
+                'accept': [
+                    'application/json'
+                ],
+                'content_type': [],
+            },
+            api_client=api_client
+        )
         self.get_app_agent_updateprocessitem_endpoint = _Endpoint(
             settings={
                 'response_type': None,
@@ -1244,6 +1409,451 @@ class AgentApi(object):
             },
             headers_map={
                 'accept': [],
+                'content_type': [
+                    'application/json'
+                ]
+            },
+            api_client=api_client
+        )
+        self.report_agent_materialization_build_endpoint = _Endpoint(
+            settings={
+                'response_type': (str,),
+                'auth': [],
+                'endpoint_path': '/api/agent/v{version}/{token}/cdm-materialization/builds/{id}',
+                'operation_id': 'report_agent_materialization_build',
+                'http_method': 'POST',
+                'servers': None,
+            },
+            params_map={
+                'all': [
+                    'version',
+                    'token',
+                    'id',
+                    'report_build_request',
+                ],
+                'required': [
+                    'version',
+                    'token',
+                    'id',
+                    'report_build_request',
+                ],
+                'nullable': [
+                ],
+                'enum': [
+                ],
+                'validation': [
+                    'version',
+                    'token',
+                    'id',
+                ]
+            },
+            root_map={
+                'validations': {
+                    ('version',): {
+
+                        'regex': {
+                            'pattern': r'[\d.]+',  # noqa: E501
+                        },
+                    },
+                    ('token',): {
+
+                        'regex': {
+                            'pattern': r'[\w-]+',  # noqa: E501
+                        },
+                    },
+                    ('id',): {
+
+                        'regex': {
+                            'pattern': r'\d+',  # noqa: E501
+                        },
+                    },
+                },
+                'allowed_values': {
+                },
+                'openapi_types': {
+                    'version':
+                        (str,),
+                    'token':
+                        (str,),
+                    'id':
+                        (str,),
+                    'report_build_request':
+                        (ReportBuildRequest,),
+                },
+                'attribute_map': {
+                    'version': 'version',
+                    'token': 'token',
+                    'id': 'id',
+                },
+                'location_map': {
+                    'version': 'path',
+                    'token': 'path',
+                    'id': 'path',
+                    'report_build_request': 'body',
+                },
+                'collection_format_map': {
+                }
+            },
+            headers_map={
+                'accept': [
+                    'application/json'
+                ],
+                'content_type': [
+                    'application/json'
+                ]
+            },
+            api_client=api_client
+        )
+        self.report_agent_materialization_check_endpoint = _Endpoint(
+            settings={
+                'response_type': (str,),
+                'auth': [],
+                'endpoint_path': '/api/agent/v{version}/{token}/cdm-materialization/builds/{id}/checks',
+                'operation_id': 'report_agent_materialization_check',
+                'http_method': 'POST',
+                'servers': None,
+            },
+            params_map={
+                'all': [
+                    'version',
+                    'token',
+                    'id',
+                    'report_check_request',
+                ],
+                'required': [
+                    'version',
+                    'token',
+                    'id',
+                    'report_check_request',
+                ],
+                'nullable': [
+                ],
+                'enum': [
+                ],
+                'validation': [
+                    'version',
+                    'token',
+                    'id',
+                ]
+            },
+            root_map={
+                'validations': {
+                    ('version',): {
+
+                        'regex': {
+                            'pattern': r'[\d.]+',  # noqa: E501
+                        },
+                    },
+                    ('token',): {
+
+                        'regex': {
+                            'pattern': r'[\w-]+',  # noqa: E501
+                        },
+                    },
+                    ('id',): {
+
+                        'regex': {
+                            'pattern': r'\d+',  # noqa: E501
+                        },
+                    },
+                },
+                'allowed_values': {
+                },
+                'openapi_types': {
+                    'version':
+                        (str,),
+                    'token':
+                        (str,),
+                    'id':
+                        (str,),
+                    'report_check_request':
+                        (ReportCheckRequest,),
+                },
+                'attribute_map': {
+                    'version': 'version',
+                    'token': 'token',
+                    'id': 'id',
+                },
+                'location_map': {
+                    'version': 'path',
+                    'token': 'path',
+                    'id': 'path',
+                    'report_check_request': 'body',
+                },
+                'collection_format_map': {
+                }
+            },
+            headers_map={
+                'accept': [
+                    'application/json'
+                ],
+                'content_type': [
+                    'application/json'
+                ]
+            },
+            api_client=api_client
+        )
+        self.report_agent_materialization_event_endpoint = _Endpoint(
+            settings={
+                'response_type': (str,),
+                'auth': [],
+                'endpoint_path': '/api/agent/v{version}/{token}/cdm-materialization/builds/{id}/events',
+                'operation_id': 'report_agent_materialization_event',
+                'http_method': 'POST',
+                'servers': None,
+            },
+            params_map={
+                'all': [
+                    'version',
+                    'token',
+                    'id',
+                    'report_event_request',
+                ],
+                'required': [
+                    'version',
+                    'token',
+                    'id',
+                    'report_event_request',
+                ],
+                'nullable': [
+                ],
+                'enum': [
+                ],
+                'validation': [
+                    'version',
+                    'token',
+                    'id',
+                ]
+            },
+            root_map={
+                'validations': {
+                    ('version',): {
+
+                        'regex': {
+                            'pattern': r'[\d.]+',  # noqa: E501
+                        },
+                    },
+                    ('token',): {
+
+                        'regex': {
+                            'pattern': r'[\w-]+',  # noqa: E501
+                        },
+                    },
+                    ('id',): {
+
+                        'regex': {
+                            'pattern': r'\d+',  # noqa: E501
+                        },
+                    },
+                },
+                'allowed_values': {
+                },
+                'openapi_types': {
+                    'version':
+                        (str,),
+                    'token':
+                        (str,),
+                    'id':
+                        (str,),
+                    'report_event_request':
+                        (ReportEventRequest,),
+                },
+                'attribute_map': {
+                    'version': 'version',
+                    'token': 'token',
+                    'id': 'id',
+                },
+                'location_map': {
+                    'version': 'path',
+                    'token': 'path',
+                    'id': 'path',
+                    'report_event_request': 'body',
+                },
+                'collection_format_map': {
+                }
+            },
+            headers_map={
+                'accept': [
+                    'application/json'
+                ],
+                'content_type': [
+                    'application/json'
+                ]
+            },
+            api_client=api_client
+        )
+        self.report_agent_materialization_step_endpoint = _Endpoint(
+            settings={
+                'response_type': (str,),
+                'auth': [],
+                'endpoint_path': '/api/agent/v{version}/{token}/cdm-materialization/tasks/{id}/steps',
+                'operation_id': 'report_agent_materialization_step',
+                'http_method': 'POST',
+                'servers': None,
+            },
+            params_map={
+                'all': [
+                    'version',
+                    'token',
+                    'id',
+                    'report_step_request',
+                ],
+                'required': [
+                    'version',
+                    'token',
+                    'id',
+                    'report_step_request',
+                ],
+                'nullable': [
+                ],
+                'enum': [
+                ],
+                'validation': [
+                    'version',
+                    'token',
+                    'id',
+                ]
+            },
+            root_map={
+                'validations': {
+                    ('version',): {
+
+                        'regex': {
+                            'pattern': r'[\d.]+',  # noqa: E501
+                        },
+                    },
+                    ('token',): {
+
+                        'regex': {
+                            'pattern': r'[\w-]+',  # noqa: E501
+                        },
+                    },
+                    ('id',): {
+
+                        'regex': {
+                            'pattern': r'\d+',  # noqa: E501
+                        },
+                    },
+                },
+                'allowed_values': {
+                },
+                'openapi_types': {
+                    'version':
+                        (str,),
+                    'token':
+                        (str,),
+                    'id':
+                        (str,),
+                    'report_step_request':
+                        (ReportStepRequest,),
+                },
+                'attribute_map': {
+                    'version': 'version',
+                    'token': 'token',
+                    'id': 'id',
+                },
+                'location_map': {
+                    'version': 'path',
+                    'token': 'path',
+                    'id': 'path',
+                    'report_step_request': 'body',
+                },
+                'collection_format_map': {
+                }
+            },
+            headers_map={
+                'accept': [
+                    'application/json'
+                ],
+                'content_type': [
+                    'application/json'
+                ]
+            },
+            api_client=api_client
+        )
+        self.report_agent_materialization_task_endpoint = _Endpoint(
+            settings={
+                'response_type': (str,),
+                'auth': [],
+                'endpoint_path': '/api/agent/v{version}/{token}/cdm-materialization/tasks/{id}',
+                'operation_id': 'report_agent_materialization_task',
+                'http_method': 'POST',
+                'servers': None,
+            },
+            params_map={
+                'all': [
+                    'version',
+                    'token',
+                    'id',
+                    'report_task_request',
+                ],
+                'required': [
+                    'version',
+                    'token',
+                    'id',
+                    'report_task_request',
+                ],
+                'nullable': [
+                ],
+                'enum': [
+                ],
+                'validation': [
+                    'version',
+                    'token',
+                    'id',
+                ]
+            },
+            root_map={
+                'validations': {
+                    ('version',): {
+
+                        'regex': {
+                            'pattern': r'[\d.]+',  # noqa: E501
+                        },
+                    },
+                    ('token',): {
+
+                        'regex': {
+                            'pattern': r'[\w-]+',  # noqa: E501
+                        },
+                    },
+                    ('id',): {
+
+                        'regex': {
+                            'pattern': r'\d+',  # noqa: E501
+                        },
+                    },
+                },
+                'allowed_values': {
+                },
+                'openapi_types': {
+                    'version':
+                        (str,),
+                    'token':
+                        (str,),
+                    'id':
+                        (str,),
+                    'report_task_request':
+                        (ReportTaskRequest,),
+                },
+                'attribute_map': {
+                    'version': 'version',
+                    'token': 'token',
+                    'id': 'id',
+                },
+                'location_map': {
+                    'version': 'path',
+                    'token': 'path',
+                    'id': 'path',
+                    'report_task_request': 'body',
+                },
+                'collection_format_map': {
+                }
+            },
+            headers_map={
+                'accept': [
+                    'application/json'
+                ],
                 'content_type': [
                     'application/json'
                 ]
@@ -2942,6 +3552,100 @@ class AgentApi(object):
             token
         return self.add_run_log_chunk_endpoint.call_with_http_info(**kwargs)
 
+    def assign_agent_materialization_overrides(
+        self,
+        version,
+        token,
+        id,
+        assign_overrides_request,
+        **kwargs
+    ):
+        """assign_agent_materialization_overrides  # noqa: E501
+
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+
+        >>> thread = api.assign_agent_materialization_overrides(version, token, id, assign_overrides_request, async_req=True)
+        >>> result = thread.get()
+
+        Args:
+            version (str):
+            token (str):
+            id (str):
+            assign_overrides_request (AssignOverridesRequest):
+
+        Keyword Args:
+            _return_http_data_only (bool): response data without head status
+                code and headers. Default is True.
+            _preload_content (bool): if False, the urllib3.HTTPResponse object
+                will be returned without reading/decoding response data.
+                Default is True.
+            _request_timeout (int/float/tuple): timeout setting for this request. If
+                one number provided, it will be total request timeout. It can also
+                be a pair (tuple) of (connection, read) timeouts.
+                Default is None.
+            _check_input_type (bool): specifies if type checking
+                should be done one the data sent to the server.
+                Default is True.
+            _check_return_type (bool): specifies if type checking
+                should be done one the data received from the server.
+                Default is True.
+            _spec_property_naming (bool): True if the variable names in the input data
+                are serialized names, as specified in the OpenAPI document.
+                False if the variable names in the input data
+                are pythonic names, e.g. snake case (default)
+            _content_type (str/None): force body content-type.
+                Default is None and content-type will be predicted by allowed
+                content-types and body.
+            _host_index (int/None): specifies the index of the server
+                that we want to use.
+                Default is read from the configuration.
+            _request_auths (list): set to override the auth_settings for an a single
+                request; this effectively ignores the authentication
+                in the spec for a single request.
+                Default is None
+            async_req (bool): execute request asynchronously
+
+        Returns:
+            {str: (int,)}
+                If the method is called asynchronously, returns the request
+                thread.
+        """
+        kwargs['async_req'] = kwargs.get(
+            'async_req', False
+        )
+        kwargs['_return_http_data_only'] = kwargs.get(
+            '_return_http_data_only', True
+        )
+        kwargs['_preload_content'] = kwargs.get(
+            '_preload_content', True
+        )
+        kwargs['_request_timeout'] = kwargs.get(
+            '_request_timeout', None
+        )
+        kwargs['_check_input_type'] = kwargs.get(
+            '_check_input_type', True
+        )
+        kwargs['_check_return_type'] = kwargs.get(
+            '_check_return_type', True
+        )
+        kwargs['_spec_property_naming'] = kwargs.get(
+            '_spec_property_naming', False
+        )
+        kwargs['_content_type'] = kwargs.get(
+            '_content_type')
+        kwargs['_host_index'] = kwargs.get('_host_index')
+        kwargs['_request_auths'] = kwargs.get('_request_auths', None)
+        kwargs['version'] = \
+            version
+        kwargs['token'] = \
+            token
+        kwargs['id'] = \
+            id
+        kwargs['assign_overrides_request'] = \
+            assign_overrides_request
+        return self.assign_agent_materialization_overrides_endpoint.call_with_http_info(**kwargs)
+
     def block_task(
         self,
         version,
@@ -3737,6 +4441,92 @@ class AgentApi(object):
             token
         return self.get_agent_id_endpoint.call_with_http_info(**kwargs)
 
+    def get_agent_materialization_builds(
+        self,
+        version,
+        token,
+        **kwargs
+    ):
+        """get_agent_materialization_builds  # noqa: E501
+
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+
+        >>> thread = api.get_agent_materialization_builds(version, token, async_req=True)
+        >>> result = thread.get()
+
+        Args:
+            version (str):
+            token (str):
+
+        Keyword Args:
+            _return_http_data_only (bool): response data without head status
+                code and headers. Default is True.
+            _preload_content (bool): if False, the urllib3.HTTPResponse object
+                will be returned without reading/decoding response data.
+                Default is True.
+            _request_timeout (int/float/tuple): timeout setting for this request. If
+                one number provided, it will be total request timeout. It can also
+                be a pair (tuple) of (connection, read) timeouts.
+                Default is None.
+            _check_input_type (bool): specifies if type checking
+                should be done one the data sent to the server.
+                Default is True.
+            _check_return_type (bool): specifies if type checking
+                should be done one the data received from the server.
+                Default is True.
+            _spec_property_naming (bool): True if the variable names in the input data
+                are serialized names, as specified in the OpenAPI document.
+                False if the variable names in the input data
+                are pythonic names, e.g. snake case (default)
+            _content_type (str/None): force body content-type.
+                Default is None and content-type will be predicted by allowed
+                content-types and body.
+            _host_index (int/None): specifies the index of the server
+                that we want to use.
+                Default is read from the configuration.
+            _request_auths (list): set to override the auth_settings for an a single
+                request; this effectively ignores the authentication
+                in the spec for a single request.
+                Default is None
+            async_req (bool): execute request asynchronously
+
+        Returns:
+            [AgentBuildResponse]
+                If the method is called asynchronously, returns the request
+                thread.
+        """
+        kwargs['async_req'] = kwargs.get(
+            'async_req', False
+        )
+        kwargs['_return_http_data_only'] = kwargs.get(
+            '_return_http_data_only', True
+        )
+        kwargs['_preload_content'] = kwargs.get(
+            '_preload_content', True
+        )
+        kwargs['_request_timeout'] = kwargs.get(
+            '_request_timeout', None
+        )
+        kwargs['_check_input_type'] = kwargs.get(
+            '_check_input_type', True
+        )
+        kwargs['_check_return_type'] = kwargs.get(
+            '_check_return_type', True
+        )
+        kwargs['_spec_property_naming'] = kwargs.get(
+            '_spec_property_naming', False
+        )
+        kwargs['_content_type'] = kwargs.get(
+            '_content_type')
+        kwargs['_host_index'] = kwargs.get('_host_index')
+        kwargs['_request_auths'] = kwargs.get('_request_auths', None)
+        kwargs['version'] = \
+            version
+        kwargs['token'] = \
+            token
+        return self.get_agent_materialization_builds_endpoint.call_with_http_info(**kwargs)
+
     def get_app_agent_updateprocessitem(
         self,
         version,
@@ -4181,6 +4971,476 @@ class AgentApi(object):
         kwargs['run_id'] = \
             run_id
         return self.post_app_agent_addjoblogs_endpoint.call_with_http_info(**kwargs)
+
+    def report_agent_materialization_build(
+        self,
+        version,
+        token,
+        id,
+        report_build_request,
+        **kwargs
+    ):
+        """report_agent_materialization_build  # noqa: E501
+
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+
+        >>> thread = api.report_agent_materialization_build(version, token, id, report_build_request, async_req=True)
+        >>> result = thread.get()
+
+        Args:
+            version (str):
+            token (str):
+            id (str):
+            report_build_request (ReportBuildRequest):
+
+        Keyword Args:
+            _return_http_data_only (bool): response data without head status
+                code and headers. Default is True.
+            _preload_content (bool): if False, the urllib3.HTTPResponse object
+                will be returned without reading/decoding response data.
+                Default is True.
+            _request_timeout (int/float/tuple): timeout setting for this request. If
+                one number provided, it will be total request timeout. It can also
+                be a pair (tuple) of (connection, read) timeouts.
+                Default is None.
+            _check_input_type (bool): specifies if type checking
+                should be done one the data sent to the server.
+                Default is True.
+            _check_return_type (bool): specifies if type checking
+                should be done one the data received from the server.
+                Default is True.
+            _spec_property_naming (bool): True if the variable names in the input data
+                are serialized names, as specified in the OpenAPI document.
+                False if the variable names in the input data
+                are pythonic names, e.g. snake case (default)
+            _content_type (str/None): force body content-type.
+                Default is None and content-type will be predicted by allowed
+                content-types and body.
+            _host_index (int/None): specifies the index of the server
+                that we want to use.
+                Default is read from the configuration.
+            _request_auths (list): set to override the auth_settings for an a single
+                request; this effectively ignores the authentication
+                in the spec for a single request.
+                Default is None
+            async_req (bool): execute request asynchronously
+
+        Returns:
+            str
+                If the method is called asynchronously, returns the request
+                thread.
+        """
+        kwargs['async_req'] = kwargs.get(
+            'async_req', False
+        )
+        kwargs['_return_http_data_only'] = kwargs.get(
+            '_return_http_data_only', True
+        )
+        kwargs['_preload_content'] = kwargs.get(
+            '_preload_content', True
+        )
+        kwargs['_request_timeout'] = kwargs.get(
+            '_request_timeout', None
+        )
+        kwargs['_check_input_type'] = kwargs.get(
+            '_check_input_type', True
+        )
+        kwargs['_check_return_type'] = kwargs.get(
+            '_check_return_type', True
+        )
+        kwargs['_spec_property_naming'] = kwargs.get(
+            '_spec_property_naming', False
+        )
+        kwargs['_content_type'] = kwargs.get(
+            '_content_type')
+        kwargs['_host_index'] = kwargs.get('_host_index')
+        kwargs['_request_auths'] = kwargs.get('_request_auths', None)
+        kwargs['version'] = \
+            version
+        kwargs['token'] = \
+            token
+        kwargs['id'] = \
+            id
+        kwargs['report_build_request'] = \
+            report_build_request
+        return self.report_agent_materialization_build_endpoint.call_with_http_info(**kwargs)
+
+    def report_agent_materialization_check(
+        self,
+        version,
+        token,
+        id,
+        report_check_request,
+        **kwargs
+    ):
+        """report_agent_materialization_check  # noqa: E501
+
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+
+        >>> thread = api.report_agent_materialization_check(version, token, id, report_check_request, async_req=True)
+        >>> result = thread.get()
+
+        Args:
+            version (str):
+            token (str):
+            id (str):
+            report_check_request (ReportCheckRequest):
+
+        Keyword Args:
+            _return_http_data_only (bool): response data without head status
+                code and headers. Default is True.
+            _preload_content (bool): if False, the urllib3.HTTPResponse object
+                will be returned without reading/decoding response data.
+                Default is True.
+            _request_timeout (int/float/tuple): timeout setting for this request. If
+                one number provided, it will be total request timeout. It can also
+                be a pair (tuple) of (connection, read) timeouts.
+                Default is None.
+            _check_input_type (bool): specifies if type checking
+                should be done one the data sent to the server.
+                Default is True.
+            _check_return_type (bool): specifies if type checking
+                should be done one the data received from the server.
+                Default is True.
+            _spec_property_naming (bool): True if the variable names in the input data
+                are serialized names, as specified in the OpenAPI document.
+                False if the variable names in the input data
+                are pythonic names, e.g. snake case (default)
+            _content_type (str/None): force body content-type.
+                Default is None and content-type will be predicted by allowed
+                content-types and body.
+            _host_index (int/None): specifies the index of the server
+                that we want to use.
+                Default is read from the configuration.
+            _request_auths (list): set to override the auth_settings for an a single
+                request; this effectively ignores the authentication
+                in the spec for a single request.
+                Default is None
+            async_req (bool): execute request asynchronously
+
+        Returns:
+            str
+                If the method is called asynchronously, returns the request
+                thread.
+        """
+        kwargs['async_req'] = kwargs.get(
+            'async_req', False
+        )
+        kwargs['_return_http_data_only'] = kwargs.get(
+            '_return_http_data_only', True
+        )
+        kwargs['_preload_content'] = kwargs.get(
+            '_preload_content', True
+        )
+        kwargs['_request_timeout'] = kwargs.get(
+            '_request_timeout', None
+        )
+        kwargs['_check_input_type'] = kwargs.get(
+            '_check_input_type', True
+        )
+        kwargs['_check_return_type'] = kwargs.get(
+            '_check_return_type', True
+        )
+        kwargs['_spec_property_naming'] = kwargs.get(
+            '_spec_property_naming', False
+        )
+        kwargs['_content_type'] = kwargs.get(
+            '_content_type')
+        kwargs['_host_index'] = kwargs.get('_host_index')
+        kwargs['_request_auths'] = kwargs.get('_request_auths', None)
+        kwargs['version'] = \
+            version
+        kwargs['token'] = \
+            token
+        kwargs['id'] = \
+            id
+        kwargs['report_check_request'] = \
+            report_check_request
+        return self.report_agent_materialization_check_endpoint.call_with_http_info(**kwargs)
+
+    def report_agent_materialization_event(
+        self,
+        version,
+        token,
+        id,
+        report_event_request,
+        **kwargs
+    ):
+        """report_agent_materialization_event  # noqa: E501
+
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+
+        >>> thread = api.report_agent_materialization_event(version, token, id, report_event_request, async_req=True)
+        >>> result = thread.get()
+
+        Args:
+            version (str):
+            token (str):
+            id (str):
+            report_event_request (ReportEventRequest):
+
+        Keyword Args:
+            _return_http_data_only (bool): response data without head status
+                code and headers. Default is True.
+            _preload_content (bool): if False, the urllib3.HTTPResponse object
+                will be returned without reading/decoding response data.
+                Default is True.
+            _request_timeout (int/float/tuple): timeout setting for this request. If
+                one number provided, it will be total request timeout. It can also
+                be a pair (tuple) of (connection, read) timeouts.
+                Default is None.
+            _check_input_type (bool): specifies if type checking
+                should be done one the data sent to the server.
+                Default is True.
+            _check_return_type (bool): specifies if type checking
+                should be done one the data received from the server.
+                Default is True.
+            _spec_property_naming (bool): True if the variable names in the input data
+                are serialized names, as specified in the OpenAPI document.
+                False if the variable names in the input data
+                are pythonic names, e.g. snake case (default)
+            _content_type (str/None): force body content-type.
+                Default is None and content-type will be predicted by allowed
+                content-types and body.
+            _host_index (int/None): specifies the index of the server
+                that we want to use.
+                Default is read from the configuration.
+            _request_auths (list): set to override the auth_settings for an a single
+                request; this effectively ignores the authentication
+                in the spec for a single request.
+                Default is None
+            async_req (bool): execute request asynchronously
+
+        Returns:
+            str
+                If the method is called asynchronously, returns the request
+                thread.
+        """
+        kwargs['async_req'] = kwargs.get(
+            'async_req', False
+        )
+        kwargs['_return_http_data_only'] = kwargs.get(
+            '_return_http_data_only', True
+        )
+        kwargs['_preload_content'] = kwargs.get(
+            '_preload_content', True
+        )
+        kwargs['_request_timeout'] = kwargs.get(
+            '_request_timeout', None
+        )
+        kwargs['_check_input_type'] = kwargs.get(
+            '_check_input_type', True
+        )
+        kwargs['_check_return_type'] = kwargs.get(
+            '_check_return_type', True
+        )
+        kwargs['_spec_property_naming'] = kwargs.get(
+            '_spec_property_naming', False
+        )
+        kwargs['_content_type'] = kwargs.get(
+            '_content_type')
+        kwargs['_host_index'] = kwargs.get('_host_index')
+        kwargs['_request_auths'] = kwargs.get('_request_auths', None)
+        kwargs['version'] = \
+            version
+        kwargs['token'] = \
+            token
+        kwargs['id'] = \
+            id
+        kwargs['report_event_request'] = \
+            report_event_request
+        return self.report_agent_materialization_event_endpoint.call_with_http_info(**kwargs)
+
+    def report_agent_materialization_step(
+        self,
+        version,
+        token,
+        id,
+        report_step_request,
+        **kwargs
+    ):
+        """report_agent_materialization_step  # noqa: E501
+
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+
+        >>> thread = api.report_agent_materialization_step(version, token, id, report_step_request, async_req=True)
+        >>> result = thread.get()
+
+        Args:
+            version (str):
+            token (str):
+            id (str):
+            report_step_request (ReportStepRequest):
+
+        Keyword Args:
+            _return_http_data_only (bool): response data without head status
+                code and headers. Default is True.
+            _preload_content (bool): if False, the urllib3.HTTPResponse object
+                will be returned without reading/decoding response data.
+                Default is True.
+            _request_timeout (int/float/tuple): timeout setting for this request. If
+                one number provided, it will be total request timeout. It can also
+                be a pair (tuple) of (connection, read) timeouts.
+                Default is None.
+            _check_input_type (bool): specifies if type checking
+                should be done one the data sent to the server.
+                Default is True.
+            _check_return_type (bool): specifies if type checking
+                should be done one the data received from the server.
+                Default is True.
+            _spec_property_naming (bool): True if the variable names in the input data
+                are serialized names, as specified in the OpenAPI document.
+                False if the variable names in the input data
+                are pythonic names, e.g. snake case (default)
+            _content_type (str/None): force body content-type.
+                Default is None and content-type will be predicted by allowed
+                content-types and body.
+            _host_index (int/None): specifies the index of the server
+                that we want to use.
+                Default is read from the configuration.
+            _request_auths (list): set to override the auth_settings for an a single
+                request; this effectively ignores the authentication
+                in the spec for a single request.
+                Default is None
+            async_req (bool): execute request asynchronously
+
+        Returns:
+            str
+                If the method is called asynchronously, returns the request
+                thread.
+        """
+        kwargs['async_req'] = kwargs.get(
+            'async_req', False
+        )
+        kwargs['_return_http_data_only'] = kwargs.get(
+            '_return_http_data_only', True
+        )
+        kwargs['_preload_content'] = kwargs.get(
+            '_preload_content', True
+        )
+        kwargs['_request_timeout'] = kwargs.get(
+            '_request_timeout', None
+        )
+        kwargs['_check_input_type'] = kwargs.get(
+            '_check_input_type', True
+        )
+        kwargs['_check_return_type'] = kwargs.get(
+            '_check_return_type', True
+        )
+        kwargs['_spec_property_naming'] = kwargs.get(
+            '_spec_property_naming', False
+        )
+        kwargs['_content_type'] = kwargs.get(
+            '_content_type')
+        kwargs['_host_index'] = kwargs.get('_host_index')
+        kwargs['_request_auths'] = kwargs.get('_request_auths', None)
+        kwargs['version'] = \
+            version
+        kwargs['token'] = \
+            token
+        kwargs['id'] = \
+            id
+        kwargs['report_step_request'] = \
+            report_step_request
+        return self.report_agent_materialization_step_endpoint.call_with_http_info(**kwargs)
+
+    def report_agent_materialization_task(
+        self,
+        version,
+        token,
+        id,
+        report_task_request,
+        **kwargs
+    ):
+        """report_agent_materialization_task  # noqa: E501
+
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+
+        >>> thread = api.report_agent_materialization_task(version, token, id, report_task_request, async_req=True)
+        >>> result = thread.get()
+
+        Args:
+            version (str):
+            token (str):
+            id (str):
+            report_task_request (ReportTaskRequest):
+
+        Keyword Args:
+            _return_http_data_only (bool): response data without head status
+                code and headers. Default is True.
+            _preload_content (bool): if False, the urllib3.HTTPResponse object
+                will be returned without reading/decoding response data.
+                Default is True.
+            _request_timeout (int/float/tuple): timeout setting for this request. If
+                one number provided, it will be total request timeout. It can also
+                be a pair (tuple) of (connection, read) timeouts.
+                Default is None.
+            _check_input_type (bool): specifies if type checking
+                should be done one the data sent to the server.
+                Default is True.
+            _check_return_type (bool): specifies if type checking
+                should be done one the data received from the server.
+                Default is True.
+            _spec_property_naming (bool): True if the variable names in the input data
+                are serialized names, as specified in the OpenAPI document.
+                False if the variable names in the input data
+                are pythonic names, e.g. snake case (default)
+            _content_type (str/None): force body content-type.
+                Default is None and content-type will be predicted by allowed
+                content-types and body.
+            _host_index (int/None): specifies the index of the server
+                that we want to use.
+                Default is read from the configuration.
+            _request_auths (list): set to override the auth_settings for an a single
+                request; this effectively ignores the authentication
+                in the spec for a single request.
+                Default is None
+            async_req (bool): execute request asynchronously
+
+        Returns:
+            str
+                If the method is called asynchronously, returns the request
+                thread.
+        """
+        kwargs['async_req'] = kwargs.get(
+            'async_req', False
+        )
+        kwargs['_return_http_data_only'] = kwargs.get(
+            '_return_http_data_only', True
+        )
+        kwargs['_preload_content'] = kwargs.get(
+            '_preload_content', True
+        )
+        kwargs['_request_timeout'] = kwargs.get(
+            '_request_timeout', None
+        )
+        kwargs['_check_input_type'] = kwargs.get(
+            '_check_input_type', True
+        )
+        kwargs['_check_return_type'] = kwargs.get(
+            '_check_return_type', True
+        )
+        kwargs['_spec_property_naming'] = kwargs.get(
+            '_spec_property_naming', False
+        )
+        kwargs['_content_type'] = kwargs.get(
+            '_content_type')
+        kwargs['_host_index'] = kwargs.get('_host_index')
+        kwargs['_request_auths'] = kwargs.get('_request_auths', None)
+        kwargs['version'] = \
+            version
+        kwargs['token'] = \
+            token
+        kwargs['id'] = \
+            id
+        kwargs['report_task_request'] = \
+            report_task_request
+        return self.report_agent_materialization_task_endpoint.call_with_http_info(**kwargs)
 
     def set_car_status(
         self,

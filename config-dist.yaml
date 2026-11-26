@@ -108,3 +108,22 @@ threads:
     materialization:
       threads_max_count: 1
       timeout: 3600
+# CDM materialization: copies the OMOP views of a biobank into tables of a new schema, in a supervisor
+# process beside the message loop (started and restarted by main.py). All keys are optional: defaults are in
+# config.default.yaml. A platform without the materialization API is polled quietly every 5 minutes.
+materialization:
+  enabled: true
+  poll_interval: 5            # seconds between reconciliations with the platform
+  max_retries: 3              # automatic retries of a step after a transient error (cancel, lock timeout, deadlock, killed backend)
+  retry_backoff: [10, 30, 90] # seconds before retry 1, 2, 3
+  report_interval: 30         # seconds between live notes (wait event, run time) of running steps
+  session:                    # SET for every step connection; null keeps the server default
+    statement_timeout: '0'    # steps run for hours
+    lock_timeout: '10min'
+    idle_in_transaction_session_timeout: '0'
+    work_mem: '256MB'
+    maintenance_work_mem: '1GB'
+    max_parallel_workers_per_gather: '4'
+    max_parallel_maintenance_workers: '4'
+# Free disk space shown in the UI is read with COPY ... FROM PROGRAM 'df': grant pg_execute_server_program
+# to the runner's DB role to see it, otherwise only the size of each build is shown.

@@ -23,7 +23,6 @@ from src.Service.UCDMMappingResolver import UCDMMappingResolver
 from src.Service.UCDMResolver import UCDMResolver
 from src.UCDM.DataSchema import DataSchema
 from src.Service.ApiLogger import ApiLogger
-from src.Service.Workflows.StrToIntGenerator import StrToIntGenerator
 import requests
 
 class OMOPofication(WorkflowBase):
@@ -90,9 +89,6 @@ class OMOPofication(WorkflowBase):
         self.download_manual_csv(s3_folder, message, api_logger)
         self.download_server_data(s3_folder, message, api_logger)
 
-        str_to_int = StrToIntGenerator()
-        str_to_int.load_from_file()
-
         try:
             exporter = exporter_factory(
                 message,
@@ -131,7 +127,7 @@ class OMOPofication(WorkflowBase):
                 exported_rows = 0
                 try:
                     for ucdm_chunk in self.resolver.iter_ucdm_result(
-                        sql_final, str_to_int, fields_map, automation_strategies_map
+                        sql_final, fields_map, automation_strategies_map
                     ):
                         if ucdm_chunk.traceability:
                             self.save_traceability(
@@ -173,17 +169,6 @@ class OMOPofication(WorkflowBase):
                         api_logger.write(message.id, "Can't upload result file to S3, abort pipeline execution")
                         self.send_notification_to_api(message.id, length, step, 'error', path=result_path)
                         continue
-
-            str_filename = str_to_int.save_to_file()
-
-            if not self.pipeline_executor.adapter.upload_local_file_to_s3(
-                os.path.abspath(str_filename),
-                s3_folder + 'docs/str-to-int.csv',
-                message.aws_id,
-                message.aws_key,
-                False
-            ):
-                api_logger.write(message.id, "Can't upload str-to-int.csv file to S3")
 
             full_dump = exporter.write_full_dump()
             if full_dump is not None and self.may_upload_private_data:

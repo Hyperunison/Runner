@@ -13,7 +13,6 @@ from src.Service.ConfigurationLoader import ConfigurationLoader
 from src.Service.ConsoleApplicationManager import ConsoleApplicationManager
 from src.Service.Csv.CsvToMappingTransformer import CsvToMappingTransformer
 from src.Service.UCDMMappingResolver import UCDMMappingResolver
-from src.Service.Workflows.StrToIntGenerator import StrToIntGenerator
 
 def get_table_name(file_path: str) -> str:
     file_name = os.path.basename(file_path)
@@ -76,15 +75,13 @@ schema = DataSchema(
     config['phenotypic_db']['min_count'],
     config['phenotypic_db']['materialization_view_prefix']
 )
-str_to_int = StrToIntGenerator()
-str_to_int.load_from_file()
 
 with open('var/automation_strategies_map.json') as json_data:
     automation_strategies_map = json.load(json_data)
 
 ucdm_mapping_resolver = UCDMMappingResolver(rows)
 ucdm_resolver = UCDMResolver(schema, ucdm_mapping_resolver)
-result = ucdm_resolver.get_ucdm_result(sql_query, str_to_int, fields_map, automation_strategies_map).lines
+result = ucdm_resolver.get_ucdm_result(sql_query, fields_map, automation_strategies_map).lines
 
 if result is None:
     print('Invalid UCDM result!')
@@ -104,5 +101,4 @@ csv_writter.build(
 
 print_csv(temp_csv_path)
 
-str_to_int.save_to_file()
 os.remove(temp_csv_path)

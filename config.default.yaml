@@ -79,3 +79,20 @@ pipeline:
       instance: '{instance}'
       last_connect: '{last_connect}'
       agent_id: '{agent_id}'
+
+# CDM materialization supervisor (see config-dist.yaml). Enabled by default: against a platform without the
+# materialization API (404) it only polls every 5 minutes, quietly.
+materialization:
+  enabled: true
+  poll_interval: 5
+  max_retries: 3
+  retry_backoff: [10, 30, 90]
+  report_interval: 30
+  session:
+    statement_timeout: '0'
+    lock_timeout: '10min'
+    idle_in_transaction_session_timeout: '0'
+    work_mem: '256MB'
+    maintenance_work_mem: '1GB'
+    max_parallel_workers_per_gather: '4'
+    max_parallel_maintenance_workers: '4'

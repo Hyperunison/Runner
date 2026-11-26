@@ -8,7 +8,8 @@ from src.Api import Api
 from src.Service.ConfigurationLoader import ConfigurationLoader
 from src.Service.ConsoleApplicationManager import ConsoleApplicationManager
 from src.Service.MessageFactory import MessageFactory
-from src.ThreadsManager.ThreadsManager import ThreadsManager
+from src.Service.Materialization import Supervisor as materialization
+from src.ThreadsManager.ThreadsManager import ThreadsManager, pid_exists
 from src.auto.auto_api_client.api import agent_api
 from src.auto.auto_api_client.api_client import ApiClient
 
@@ -32,12 +33,29 @@ if __name__ == '__main__':
         sys.exit(1)
     threads_manager.send_pipelines()
 
+    supervisor = None
+
+    def keep_supervisor_alive():
+        """CDM materialization runs beside the message loop and is restarted if it dies."""
+        global supervisor
+        if not materialization.enabled(config):
+            return
+        # not is_alive(): the SIGCHLD handler of ConsoleApplicationManager reaps the child before Process sees it
+        if supervisor is None or not pid_exists(supervisor.pid):
+            if supervisor is not None:
+                logging.warning("CDM materialization supervisor {} exited, restarting".format(supervisor.pid))
+            supervisor = materialization.SupervisorProcess(config, configuration)
+            supervisor.start()
+
+    keep_supervisor_alive()
+
     with ApiClient(configuration) as api_client:
         runner_instance_id = socket.gethostname() + "-" + str(os.getpid())
         api_instance = agent_api.AgentApi(api_client)
         api = Api(api_instance, config['api_version'], config['agent_token'], config['api_request_cookie'])
 
         while True:
+            keep_supervisor_alive()
             threads_manager.update_workers_status()
             queues = threads_manager.get_not_depleted_queues()
             if len(queues) == 0:

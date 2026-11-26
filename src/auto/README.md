@@ -51,10 +51,17 @@ import auto_api_client
 from pprint import pprint
 from auto_api_client.api import agent_api
 from auto_api_client.model.add_run_log_chunk_request import AddRunLogChunkRequest
+from auto_api_client.model.agent_build_response import AgentBuildResponse
+from auto_api_client.model.assign_overrides_request import AssignOverridesRequest
 from auto_api_client.model.biobank_data_table import BiobankDataTable
 from auto_api_client.model.get_mappings_request import GetMappingsRequest
 from auto_api_client.model.mapping_resolve_response import MappingResolveResponse
 from auto_api_client.model.post_app_agent_addjoblogs_request import PostAppAgentAddjoblogsRequest
+from auto_api_client.model.report_build_request import ReportBuildRequest
+from auto_api_client.model.report_check_request import ReportCheckRequest
+from auto_api_client.model.report_event_request import ReportEventRequest
+from auto_api_client.model.report_step_request import ReportStepRequest
+from auto_api_client.model.report_task_request import ReportTaskRequest
 from auto_api_client.model.runner_message import RunnerMessage
 from auto_api_client.model.set_cohort_definition_aggregation_request import SetCohortDefinitionAggregationRequest
 from auto_api_client.model.set_cte_materialization_status_request import SetCteMaterializationStatusRequest
@@ -101,6 +108,7 @@ Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
 *AgentApi* | [**accept_task**](docs/AgentApi.md#accept_task) | **POST** /api/agent/v{version}/{token}/task/{id} | 
 *AgentApi* | [**add_run_log_chunk**](docs/AgentApi.md#add_run_log_chunk) | **POST** /api/agent/v{version}/{token}/run/{id}/log-chunk | 
+*AgentApi* | [**assign_agent_materialization_overrides**](docs/AgentApi.md#assign_agent_materialization_overrides) | **POST** /api/agent/v{version}/{token}/cdm-materialization/builds/{id}/overrides | 
 *AgentApi* | [**block_task**](docs/AgentApi.md#block_task) | **POST** /api/agent/v{version}/{token}/task/{id}/block | 
 *AgentApi* | [**export_cdm_quantexa_reference_code_csv**](docs/AgentApi.md#export_cdm_quantexa_reference_code_csv) | **GET** /api/agent/v{version}/{token}/{cdmId}/cdm-quantexa-reference-code/export | 
 *AgentApi* | [**export_cdm_values_csv**](docs/AgentApi.md#export_cdm_values_csv) | **GET** /api/agent/v{version}/{token}/{cdmId}/cdm-values/export | 
@@ -110,11 +118,17 @@ Class | Method | HTTP request | Description
 *AgentApi* | [**export_mapping_by_cdm**](docs/AgentApi.md#export_mapping_by_cdm) | **GET** /api/agent/v{version}/{token}/export-mapping/{cdmId} | 
 *AgentApi* | [**export_mapping_short_for_specific_biobank**](docs/AgentApi.md#export_mapping_short_for_specific_biobank) | **GET** /api/agent/v{version}/{token}/export-mapping | 
 *AgentApi* | [**get_agent_id**](docs/AgentApi.md#get_agent_id) | **GET** /api/agent/v{version}/{token}/agent-id | 
+*AgentApi* | [**get_agent_materialization_builds**](docs/AgentApi.md#get_agent_materialization_builds) | **GET** /api/agent/v{version}/{token}/cdm-materialization/builds | 
 *AgentApi* | [**get_app_agent_updateprocessitem**](docs/AgentApi.md#get_app_agent_updateprocessitem) | **GET** /api/agent/v{version}/{token}/run/{id}/process | 
 *AgentApi* | [**get_mappings**](docs/AgentApi.md#get_mappings) | **POST** /api/agent/v{version}/{token}/mapping/resolve/{key} | 
 *AgentApi* | [**get_next_task**](docs/AgentApi.md#get_next_task) | **GET** /api/agent/v{version}/{token}/task | 
 *AgentApi* | [**get_types_map**](docs/AgentApi.md#get_types_map) | **GET** /api/agent/v{version}/{token}/next-run/types | 
 *AgentApi* | [**post_app_agent_addjoblogs**](docs/AgentApi.md#post_app_agent_addjoblogs) | **POST** /api/agent/v{version}/{token}/job/runner-message/{runId}/add-logs | 
+*AgentApi* | [**report_agent_materialization_build**](docs/AgentApi.md#report_agent_materialization_build) | **POST** /api/agent/v{version}/{token}/cdm-materialization/builds/{id} | 
+*AgentApi* | [**report_agent_materialization_check**](docs/AgentApi.md#report_agent_materialization_check) | **POST** /api/agent/v{version}/{token}/cdm-materialization/builds/{id}/checks | 
+*AgentApi* | [**report_agent_materialization_event**](docs/AgentApi.md#report_agent_materialization_event) | **POST** /api/agent/v{version}/{token}/cdm-materialization/builds/{id}/events | 
+*AgentApi* | [**report_agent_materialization_step**](docs/AgentApi.md#report_agent_materialization_step) | **POST** /api/agent/v{version}/{token}/cdm-materialization/tasks/{id}/steps | 
+*AgentApi* | [**report_agent_materialization_task**](docs/AgentApi.md#report_agent_materialization_task) | **POST** /api/agent/v{version}/{token}/cdm-materialization/tasks/{id} | 
 *AgentApi* | [**set_car_status**](docs/AgentApi.md#set_car_status) | **POST** /api/agent/v{version}/{token}/car/{id}/status | 
 *AgentApi* | [**set_cohort_definition_aggregation**](docs/AgentApi.md#set_cohort_definition_aggregation) | **POST** /api/agent/v{version}/{token}/cohort/aggregation/{key} | 
 *AgentApi* | [**set_cte_materialization_status**](docs/AgentApi.md#set_cte_materialization_status) | **POST** /api/agent/v{version}/{token}/cte-materialization-status | 
@@ -138,15 +152,26 @@ Class | Method | HTTP request | Description
 ## Documentation For Models
 
  - [AddRunLogChunkRequest](docs/AddRunLogChunkRequest.md)
+ - [AgentBuildResponse](docs/AgentBuildResponse.md)
+ - [AssignOverridesRequest](docs/AssignOverridesRequest.md)
  - [BiobankDataColumn](docs/BiobankDataColumn.md)
  - [BiobankDataColumnFrequentValue](docs/BiobankDataColumnFrequentValue.md)
  - [BiobankDataTable](docs/BiobankDataTable.md)
+ - [CdmColumn](docs/CdmColumn.md)
+ - [CdmIdOverride](docs/CdmIdOverride.md)
+ - [CdmMaterializationBuild](docs/CdmMaterializationBuild.md)
+ - [CdmMaterializationTask](docs/CdmMaterializationTask.md)
  - [GetMappingsRequest](docs/GetMappingsRequest.md)
  - [GetProcessLogs](docs/GetProcessLogs.md)
  - [Job](docs/Job.md)
  - [MappingResolveResponse](docs/MappingResolveResponse.md)
  - [NextflowRun](docs/NextflowRun.md)
  - [PostAppAgentAddjoblogsRequest](docs/PostAppAgentAddjoblogsRequest.md)
+ - [ReportBuildRequest](docs/ReportBuildRequest.md)
+ - [ReportCheckRequest](docs/ReportCheckRequest.md)
+ - [ReportEventRequest](docs/ReportEventRequest.md)
+ - [ReportStepRequest](docs/ReportStepRequest.md)
+ - [ReportTaskRequest](docs/ReportTaskRequest.md)
  - [RunnerMessage](docs/RunnerMessage.md)
  - [SetCohortDefinitionAggregationRequest](docs/SetCohortDefinitionAggregationRequest.md)
  - [SetCteMaterializationStatusRequest](docs/SetCteMaterializationStatusRequest.md)
